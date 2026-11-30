@@ -1,0 +1,617 @@
+/* ============================================================
+   LCE Chat - CSS de la caja del chat y del boton del visitante.
+
+   Se encola desde includes/functions/gudy-chat-caja-assets.php.
+   Comentarios sin tildes a proposito: algunos hostings sirven el CSS
+   sin charset y las tildes se ven como simbolos raros.
+
+   Las reglas de la posicion "Centro" (barra inferior) estan aparte, en
+   assets/css/gudy-boton-centro.css, y le ganan a estas por especificidad.
+   ============================================================ */
+
+#gudy-chat-button-wrapper {
+  text-align: center;
+  position: relative;
+  height: 0; /* evitar que cree espacio adicional */
+}
+
+#gudy-chat-button {
+  background: white;
+  color: black;
+  padding: 1px 1px;
+  border-radius: 30px;
+  cursor: pointer;
+  font-size: 16px;
+  display: inline-block;
+  position: absolute;
+  top: -30px;
+  left: 45%;
+  transform: translateY(-150px);
+}
+
+/* Mostrar/ocultar el boton del chat (LCE Chat > Ajustes). Oculta solo el
+   wrapper del boton; la caja y su JS siguen funcionando igual. Sirve con
+   cualquier posicion. */
+#gudy-chat-button-wrapper.gudy-chat-boton-oculto {
+  display: none !important;
+}
+
+img.emoji {
+  width: 32px;
+  height: 32px;
+  vertical-align: middle;
+  font-size: 24px;
+}
+
+/* La clase se usa en mas de un elemento (la caja y el indicador de
+   "escribiendo"), por eso hay una regla generica sin acotar al ID. */
+.gudy-chat-oculto {
+  display: none;
+}
+
+#gudy-chat-box.gudy-chat-oculto {
+  display: none;
+}
+
+#gudy-chat-box {
+  position: fixed !important;
+  bottom: 10px !important;
+  right: 20px !important;
+  left: auto !important;
+  width: 320px !important;
+  max-width: calc(100vw - 40px) !important;
+  max-height: calc(100vh - 80px) !important;
+  background: #fff;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  box-shadow: 0 5px 20px rgba(0,0,0,0.15);
+  z-index: 10000;
+  font-family: sans-serif;
+  overflow: hidden !important;
+  display: flex; /* SIN !important para no bloquear el ocultado */
+  flex-direction: column;
+}
+
+/* Regla del estado oculto con prioridad para cerrar el chat */
+#gudy-chat-box.gudy-chat-oculto {
+  display: none !important;
+}
+
+/* El historial absorbe de forma dinamica la altura restante */
+#gudy-chat-historial {
+  flex: 1 1 auto !important;
+  max-height: 180px !important;
+  overflow-y: auto !important;
+}
+
+/* Header compacto: padding 7px y gap 4px. */
+#gudy-chat-header {
+  background: #0056b3;
+  color: white;
+  padding: 7px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-weight: bold;
+}
+
+/* Titulo centrado; la X se ancla con position:absolute (ver
+   .gudy-chat-close) para que no le reste espacio al titulo. */
+#gudy-chat-header-fila-titulo {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding-right: 20px;
+}
+
+/* Favicon + texto del titulo en un mismo bloque flex. */
+#gudy-chat-header-titulo-texto {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Favicon del sitio, limitado a 16px para no exceder el renglon. */
+#gudy-chat-favicon {
+  width: 16px;
+  height: 16px;
+  border-radius: 3px;
+  flex-shrink: 0;
+  object-fit: cover;
+}
+
+/* Fila combinada asesor + estado: foto y nombre a la izquierda, badge de
+   estado a la derecha (space-between), aunque no haya nombre ni foto. */
+#gudy-chat-asesor {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 4px 0;
+}
+
+/* Foto + nombre como una unidad dentro de la fila anterior. */
+#gudy-chat-asesor-info {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+#gudy-chat-asesor-foto {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid rgba(255,255,255,0.6);
+}
+
+#gudy-chat-asesor-nombre {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* Horario y volumen comparten fila: el horario a la izquierda y el volumen
+   empujado a la derecha con margin-left:auto (ver
+   #gudy-chat-controles-audio), asi queda a la derecha aunque no haya
+   texto de horario. */
+#gudy-chat-header-fila-horario {
+  display: flex;
+  align-items: center;
+  font-size: 11px;
+  color: rgba(255,255,255,0.85);
+}
+
+#gudy-chat-estado-admin {
+  font-size: 11px;
+  font-weight: normal;
+  padding: 2px 6px;
+  border-radius: 10px;
+  white-space: nowrap;
+}
+
+#gudy-chat-estado-admin.gudy-chat-en-linea {
+  background: rgba(255,255,255,0.1);
+  color: #e0e0e0;
+}
+
+#gudy-chat-estado-admin.gudy-chat-fuera-linea {
+  background: rgba(255,255,255,0.1);
+  color: #e0e0e0;
+}
+
+/* La X se ancla sobre la fila del titulo (que tiene position:relative),
+   centrada en vertical con top:50% / translateY(-50%). */
+.gudy-chat-close {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  cursor: pointer;
+  font-size: 16px;
+}
+
+/* margin-left:auto deja el volumen/mute siempre a la derecha de
+   #gudy-chat-header-fila-horario. */
+#gudy-chat-controles-audio {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+}
+
+#gudy-chat-volumen {
+  width: 60px;
+  height: 14px;
+  cursor: pointer;
+}
+
+#gudy-chat-mute-btn {
+  font-size: 15px;
+  user-select: none;
+}
+
+#gudy-chat-container {
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100vh - 20px);
+  overflow-y: auto;
+  box-sizing: border-box;
+  border: 2px dashed transparent;
+  border-radius: 6px;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+/* Con :not(.gudy-chat-oculto) el display:flex solo aplica cuando el
+   elemento NO esta oculto; asi el PHP decide cual de los dos bloques
+   mostrar (chat normal o formulario de fuera de horario). min-height:0
+   deja que el bloque se encoja en vez de forzar overflow. */
+#gudy-chat-normal:not(.gudy-chat-oculto) {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+
+#gudy-chat-historial {
+  /* Historial flexible: se estira si sobra espacio y se encoge (hasta un
+     minimo) si no, para que el header y los campos de abajo queden siempre
+     visibles sin scroll de la caja completa. */
+  flex: 1;
+  min-height: 80px;
+  margin-bottom: 10px;
+  padding: 8px;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  overflow-y: auto;
+  font-size: 14px;
+  background: #fff;
+  box-sizing: border-box;
+}
+
+/* Como el historial es un div con HTML real, hereda el CSS del tema (que
+   suele agrandar el strong). Se fuerza el tamano con !important. */
+#gudy-chat-historial,
+#gudy-chat-historial * {
+  font-size: 13px !important;
+  line-height: 1.4 !important;
+  font-family: sans-serif !important;
+}
+
+#gudy-chat-historial strong {
+  font-weight: 600 !important;
+}
+
+#gudy-chat-historial.gudy-chat-historial-vacio {
+  color: #999;
+}
+
+/* Cada mensaje como su propia burbuja, con borde delgado. */
+#gudy-chat-historial .gudy-chat-linea-usuario,
+#gudy-chat-historial .gudy-chat-linea-moderador {
+  margin-bottom: 6px;
+  padding: 6px 10px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  background: #fff;
+  word-wrap: break-word;
+}
+
+/* Indicador "El asesor esta escribiendo..." */
+#gudy-chat-escribiendo {
+  font-size: 12px;
+  font-style: italic;
+  color: #666;
+  padding: 4px 10px 0;
+}
+
+#gudy-chat-mensaje {
+  padding: 6px;
+  margin-bottom: 8px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  font-size: 14px;
+  max-height: 200px;
+  height: 80px;
+}
+
+/* Margen menor solo para "Tu nombre" (8px a 3px), para que el mensaje
+   quede mas pegado arriba. */
+#gudy-chat-nombre {
+  margin-bottom: 3px;
+}
+
+/* Altura propia del textarea del mensaje. flex-shrink:0 evita que el layout
+   flex le recalcule el alto y le "pelee" al resize manual del visitante. */
+#gudy-chat-mensaje {
+  min-height: 60px;
+  resize: vertical;
+  flex-shrink: 0;
+}
+
+#gudy-chat-enviar {
+  background: #0056b3;
+  color: #fff;
+  padding: 8px;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+/* Formulario de fuera de horario. Con :not(.gudy-chat-oculto) el
+   display:flex solo aplica cuando NO esta oculto (un selector por ID le
+   ganaba a la clase y el formulario quedaba visible siempre). */
+#gudy-chat-fuera-horario:not(.gudy-chat-oculto) {
+  display: flex;
+  flex-direction: column;
+}
+
+#gudy-chat-fuera-horario-texto {
+  font-size: 13px;
+  color: #555;
+  margin: 0 0 10px;
+}
+
+#gudy-chat-fuera-horario input,
+#gudy-chat-fuera-horario textarea {
+  padding: 6px;
+  margin-bottom: 8px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  font-size: 14px;
+}
+
+#gudy-chat-fuera-horario textarea {
+  min-height: 60px;
+  resize: vertical;
+}
+
+#gudy-fuera-horario-enviar {
+  background: #0056b3;
+  color: #fff;
+  padding: 8px;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+#gudy-fuera-horario-enviar:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+#gudy-fuera-horario-estado {
+  margin-top: 8px;
+  font-size: 13px;
+  color: #555;
+  text-align: center;
+}
+
+#gudy-chat-estado {
+  margin-top: 8px;
+  font-size: 13px;
+  color: #555;
+  text-align: center;
+}
+
+#gudy-popup-mensaje {
+  position: fixed;
+  left: 50%;
+  bottom: -200px;
+  transform: translateX(-50%);
+  background: #fff;
+  color: #fff;
+  padding: 16px;
+  border-radius: 10px;
+  z-index: 10001;
+  width: 90%;
+  max-width: 320px;
+  box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+  font-family: sans-serif;
+  animation: gudy-deslizar-arriba 0.5s ease-out forwards;
+}
+
+/* Fila con el icono de campana (SVG propio, con color fijo; no depende de
+   la fuente de emojis del sistema). */
+.gudy-popup-fila-texto {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.gudy-popup-icono {
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.gudy-popup-texto {
+  font-size: 15px;
+  color: #000;
+}
+
+.gudy-popup-botones {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.gudy-btn-ver {
+  background: #000;
+  color: #000;
+  border: 1px solid #ccc;
+  padding: 6px 12px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+.gudy-btn-ver:hover {
+  background: #000;
+  color: #000;
+}
+
+.gudy-btn-descartar {
+  background: #000;
+  color: #000;
+  border: none;
+  padding: 6px 10px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+@keyframes gudy-deslizar-arriba {
+  to {
+    bottom: 100px;
+  }
+}
+
+/* ============================================================
+   Posicion configurable del boton (LCE Chat > Ajustes > Posicion del
+   boton). Por defecto ("centro") se mantiene el comportamiento original
+   (ver tambien gudy-boton-centro.css). Para las demas opciones el boton
+   pasa a position:fixed, anclado a la pantalla, asi se ve igual sin
+   importar el tema ni la estructura del footer.
+   ============================================================ */
+
+/* Se anula el layout original (relativo al footer) solo cuando la
+   posicion elegida NO es "centro". */
+#gudy-chat-button-wrapper:not(.gudy-chat-pos-centro) {
+  height: auto;
+  text-align: initial;
+}
+
+#gudy-chat-button-wrapper:not(.gudy-chat-pos-centro) #gudy-chat-button {
+  position: fixed;
+  top: auto;
+  left: auto;
+  right: auto;
+  bottom: auto;
+  transform: none;
+  z-index: 9999;
+  /* Pill compacto: al pasar a fixed y quedar solo en pantalla se veia
+     enorme (ademas el emoji se convierte en img.emoji de 32x32px). */
+  font-size: 13px;
+  padding: 8px 14px;
+  line-height: 1;
+}
+
+/* Tamano del emoji dentro del boton fijo (sin esto hereda 32x32px). */
+#gudy-chat-button-wrapper:not(.gudy-chat-pos-centro) #gudy-chat-button img.emoji {
+  width: 16px;
+  height: 16px;
+}
+
+/* NOTA: 90px de separacion del borde es un valor de partida pensado para
+   no tapar un boton de "volver arriba" tipico del tema. Si en este tema
+   ese boton esta mas arriba o mas abajo, ajusta este numero (y el de la
+   caja del chat, mas abajo en este mismo bloque). */
+#gudy-chat-button-wrapper.gudy-chat-pos-arriba-izquierda #gudy-chat-button {
+  top: 20px;
+  left: 20px;
+}
+
+#gudy-chat-button-wrapper.gudy-chat-pos-arriba-derecha #gudy-chat-button {
+  top: 20px;
+  right: 20px;
+}
+
+#gudy-chat-button-wrapper.gudy-chat-pos-abajo-izquierda #gudy-chat-button {
+  bottom: 90px;
+  left: 20px;
+}
+
+#gudy-chat-button-wrapper.gudy-chat-pos-abajo-derecha #gudy-chat-button {
+  bottom: 90px;
+  right: 20px;
+}
+
+/* "Flotante": mismo anclaje fijo, con estilo de boton de accion flotante
+   (redondo, con sombra, solo icono), tipo WhatsApp. El texto "Chat" se
+   oculta (ver #gudy-chat-button-texto). */
+#gudy-chat-button-wrapper.gudy-chat-pos-flotante #gudy-chat-button {
+  bottom: 90px;
+  right: 20px;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  box-shadow: 0 4px 14px rgba(0,0,0,0.28);
+}
+
+/* En "flotante" solo queda el icono, centrado en el circulo. */
+#gudy-chat-button-wrapper.gudy-chat-pos-flotante #gudy-chat-button-texto {
+  display: none;
+}
+
+/* El emoji, al ser lo unico visible del circulo, se ve algo mas grande. */
+#gudy-chat-button-wrapper.gudy-chat-pos-flotante #gudy-chat-button img.emoji {
+  width: 26px;
+  height: 26px;
+}
+
+/* La caja del chat se abre pegada a la esquina donde quedo el boton. En
+   "centro" no hay override. */
+#gudy-chat-box.gudy-chat-pos-arriba-izquierda {
+  top: 80px;
+  bottom: auto;
+  left: 10px;
+  right: auto;
+}
+
+#gudy-chat-box.gudy-chat-pos-arriba-derecha {
+  top: 80px;
+  bottom: auto;
+  left: auto;
+  right: 10px;
+}
+
+#gudy-chat-box.gudy-chat-pos-abajo-izquierda {
+  bottom: 90px;
+  left: 10px;
+  right: auto;
+}
+
+#gudy-chat-box.gudy-chat-pos-abajo-derecha {
+  bottom: 90px;
+  left: auto;
+  right: 10px;
+}
+
+#gudy-chat-box.gudy-chat-pos-flotante {
+  bottom: 90px;
+  left: auto;
+  right: 10px;
+}
+
+/* Altura maxima real de la caja segun la posicion: 100vh menos lo que ya
+   ocupa el offset de ese lado, menos 20px del otro extremo. Asi la caja
+   siempre entra completa en la ventana; si el contenido no entra, scrollea
+   por dentro (#gudy-chat-container tiene overflow-y:auto). */
+#gudy-chat-box.gudy-chat-pos-arriba-izquierda,
+#gudy-chat-box.gudy-chat-pos-arriba-derecha {
+  max-height: calc(100vh - 100px);
+}
+
+#gudy-chat-box.gudy-chat-pos-arriba-izquierda #gudy-chat-container,
+#gudy-chat-box.gudy-chat-pos-arriba-derecha #gudy-chat-container {
+  max-height: calc(100vh - 100px);
+}
+
+#gudy-chat-box.gudy-chat-pos-abajo-izquierda,
+#gudy-chat-box.gudy-chat-pos-abajo-derecha {
+  max-height: calc(100vh - 110px);
+}
+
+#gudy-chat-box.gudy-chat-pos-abajo-izquierda #gudy-chat-container,
+#gudy-chat-box.gudy-chat-pos-abajo-derecha #gudy-chat-container {
+  max-height: calc(100vh - 110px);
+}
+
+#gudy-chat-box.gudy-chat-pos-flotante {
+  max-height: calc(100vh - 110px);
+}
+
+#gudy-chat-box.gudy-chat-pos-flotante #gudy-chat-container {
+  max-height: calc(100vh - 110px);
+}
+
+/* En celulares la caja quedaba casi pegada al borde superior; se le baja
+   el alto maximo para que tenga aire arriba. Solo toca la posicion
+   "centro"; las demas ya tienen su propio calculo mas arriba. Si en algun
+   celular corta contenido, el scroll interno del historial sigue
+   funcionando como red de seguridad. */
+@media (max-width: 480px) {
+  #gudy-chat-box.gudy-chat-pos-centro {
+    max-height: 100vh;
+    bottom: 40px;
+  }
+  #gudy-chat-box.gudy-chat-pos-centro #gudy-chat-container {
+    max-height: 90vh;
+    bottom: 40px;
+  }
+}

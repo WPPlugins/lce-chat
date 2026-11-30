@@ -1,0 +1,97 @@
+/* ============================================================
+   LCE Chat - posicion "Centro" como barra inferior.
+   (Comentarios sin tildes a proposito: algunos hostings sirven el
+   CSS sin charset y las tildes se ven como simbolos raros.)
+
+   Solo se encola cuando LCE Chat > Ajustes > Posicion del boton es
+   "Centro" y el boton esta visible (ver
+   includes/functions/gudy-boton-centro.php). Las variables
+   --gudy-centro-alto y --gudy-centro-color las imprime ese mismo
+   archivo con wp_add_inline_style(); los valores de aca son respaldo.
+
+   Hay dos modos (Ajustes > "Comportamiento de la barra"), y el PHP
+   agrega una clase distinta al <body> para cada uno:
+
+   - gudy-chat-centro-footer (modo "footer", el predeterminado): la
+     barra queda en el flujo normal de la pagina, al final, pegada
+     debajo del footer del tema. Solo se ve al llegar al final y nunca
+     tapa contenido, porque ocupa su propio espacio.
+   - gudy-chat-centro-activo (modo "fija"): la barra esta siempre a la
+     vista, fija al borde inferior de la pantalla, y se reserva ese
+     mismo alto como padding-bottom del <body> para que al llegar al
+     final el contenido no quede tapado.
+
+   Especificidad: gudy-chat-caja.css se encola antes que este archivo,
+   asi que todas las reglas llevan body + clase + ID + clase para
+   ganarle.
+   ============================================================ */
+
+/* ---------- Comun a los dos modos: aspecto de la barra ---------- */
+body.gudy-chat-centro-activo #gudy-chat-button-wrapper.gudy-chat-pos-centro,
+body.gudy-chat-centro-footer #gudy-chat-button-wrapper.gudy-chat-pos-centro {
+  box-sizing: border-box;
+  width: 100%;
+  height: calc(var(--gudy-centro-alto, 48px) + env(safe-area-inset-bottom, 0px));
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  background: var(--gudy-centro-color, #0056b3);
+}
+
+/* El boton, dentro de la barra: se anula el posicionamiento absoluto
+   original (top / left / transform). */
+body.gudy-chat-centro-activo #gudy-chat-button-wrapper.gudy-chat-pos-centro #gudy-chat-button,
+body.gudy-chat-centro-footer #gudy-chat-button-wrapper.gudy-chat-pos-centro #gudy-chat-button {
+  position: static;
+  top: auto;
+  left: auto;
+  transform: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 20px;
+  font-size: 14px;
+  line-height: 1;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+}
+
+body.gudy-chat-centro-activo #gudy-chat-button-wrapper.gudy-chat-pos-centro #gudy-chat-button img.emoji,
+body.gudy-chat-centro-footer #gudy-chat-button-wrapper.gudy-chat-pos-centro #gudy-chat-button img.emoji {
+  width: 16px;
+  height: 16px;
+}
+
+/* ---------- Modo "footer": en el flujo, debajo del footer ---------- */
+body.gudy-chat-centro-footer #gudy-chat-button-wrapper.gudy-chat-pos-centro {
+  position: relative;
+  clear: both;
+  z-index: 1;
+}
+
+/* ---------- Modo "fija": siempre visible, pegada a la pantalla ---------- */
+body.gudy-chat-centro-activo {
+  padding-bottom: calc(var(--gudy-centro-alto, 48px) + env(safe-area-inset-bottom, 0px));
+}
+
+body.gudy-chat-centro-activo #gudy-chat-button-wrapper.gudy-chat-pos-centro {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 9999;
+}
+
+/* En modo fija la caja del chat se abre por encima de la barra, no
+   encima de ella. (La caja trae "gudy-chat-pos-abajo-derecha" fijo en
+   su class, por eso se apunta con la clase del body.) En modo footer
+   la caja queda como siempre: no hay barra fija que esquivar. */
+body.gudy-chat-centro-activo #gudy-chat-box {
+  bottom: calc(var(--gudy-centro-alto, 48px) + env(safe-area-inset-bottom, 0px) + 10px) !important;
+  max-height: calc(100vh - var(--gudy-centro-alto, 48px) - 40px) !important;
+}
+
+body.gudy-chat-centro-activo #gudy-chat-container {
+  max-height: calc(100vh - var(--gudy-centro-alto, 48px) - 40px);
+}

@@ -1,0 +1,68 @@
+#gudy-asesores-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 16px;
+  max-width: 1100px;
+  margin: 16px 0;
+}
+
+.gudy-asesor-card {
+  background: #fff;
+  border: 2px solid #dcdcde;
+  border-radius: 8px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.gudy-asesor-card.gudy-asesor-de-turno {
+  border-color: #00a32a;
+  box-shadow: 0 0 0 1px #00a32a;
+}
+
+.gudy-asesor-card-cabecera {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.gudy-asesor-insignia {
+  display: none;
+  background: #00a32a;
+  color: #fff;
+  font-size: 11px;
+  padding: 2px 8px;
+  border-radius: 10px;
+}
+
+.gudy-asesor-de-turno .gudy-asesor-insignia {
+  display: inline-block;
+}
+
+.gudy-asesor-de-turno .gudy-asesor-elegir-turno {
+  display: none;
+}
+
+.gudy-asesor-foto-fila {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.gudy-asesor-foto-preview {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: #eee;
+}
+
+.gudy-asesor-nombre-input {
+  width: 100%;
+}
+
+.gudy-oculto {
+  display: none !important;
+}

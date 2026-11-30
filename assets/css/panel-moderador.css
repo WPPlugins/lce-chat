@@ -1,0 +1,94 @@
+/* Estilos generales del panel del plugin */
+#gudy-chat-panel {
+    background-color: #fff;
+    padding: 20px;
+    border-radius: 8px;
+    max-width: 1000px;
+    margin-top: 20px;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+    font-family: "Segoe UI", sans-serif;
+}
+
+#gudy-chat-panel h1 {
+    font-size: 24px;
+    margin-bottom: 20px;
+    border-bottom: 2px solid #2271b1;
+    padding-bottom: 10px;
+    color: #1d2327;
+}
+
+#gudy-chat-panel .chat-contenido {
+    margin-top: 20px;
+}
+
+/* Estilo para las pestañas del submenú (si decides usar tabs en el panel) */
+.gudy-tabs {
+    display: flex;
+    border-bottom: 1px solid #ccc;
+    margin-bottom: 20px;
+}
+
+.gudy-tab {
+    padding: 10px 20px;
+    margin-right: 10px;
+    background: #f1f1f1;
+    color: #000;
+    border-radius: 5px 5px 0 0;
+    cursor: pointer;
+    font-weight: 500;
+}
+
+.gudy-tab.active {
+    background: #fff;
+    border: 1px solid #ccc;
+    border-bottom: none;
+    color: #2271b1;
+}
+
+/* Contenido de cada pestaña si lo usas */
+.gudy-tab-content {
+    display: none;
+}
+
+.gudy-tab-content.active {
+    display: block;
+}
+
+/* Botones */
+.gudy-btn {
+    background-color: #2271b1;
+    color: #fff;
+    padding: 8px 16px;
+    border: none;
+    border-radius: 3px;
+    cursor: pointer;
+    text-decoration: none;
+    font-size: 14px;
+}
+
+.gudy-btn:hover {
+    background-color: #1d5e90;
+}
+
+/* Tabla de mensajes o respuestas */
+.gudy-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 20px;
+}
+
+.gudy-table th,
+.gudy-table td {
+    border: 1px solid #ccc;
+    padding: 10px;
+    text-align: left;
+}
+
+.gudy-table th {
+    background-color: #f9f9f9;
+    font-weight: 600;
+}
+
+.gudy-table tr:nth-child(even) {
+    background-color: #f2f2f2;
+}
