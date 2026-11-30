@@ -1,10 +1,10 @@
 <?php
 
 /**
- * Plugin Name: LCE Chat 
+ * Plugin Name: LCE Chat
  * Plugin URI:  https://lineacomercialestrategica.com/lce-chat/
  * Description: Chat en vivo que no deja escapar ningún cliente: el aviso persistente te recuerda cada conversación hasta que la abres. Tus datos se quedan en tu sitio.
- * Version:     1.0.15
+ * Version:     1.0.16
  * Requires at least: 6.0
  * Requires PHP: 7.4
  * Author:      LÍNEA COMERCIAL ESTRATÉGICA
@@ -132,9 +132,10 @@ if ( function_exists( 'gudy_chat_fs' ) ) {
         'admin/admin-notifier.php',
         'includes/functions/horario-atencion.php',
     ] );
-    // Avisos informativos descartables.
+    // Avisos informativos descartables y botones de prueba de 14 días (solo Free
+    // o Pro sin licencia; con licencia o prueba activa no se cargan).
     if ( !defined( 'GUDY_CHAT_ESTADISTICAS_ACTIVAS' ) ) {
-        $gudy_chat_includes = array_merge( $gudy_chat_includes, ['includes/functions/gudy-pro-avisos.php', 'includes/functions/gudy-pro-tarjeta.php'] );
+        $gudy_chat_includes = array_merge( $gudy_chat_includes, ['includes/functions/gudy-pro-avisos.php', 'includes/functions/gudy-pro-tarjeta.php', 'includes/functions/lce-prueba-avanzado.php'] );
     }
     foreach ( $gudy_chat_includes as $gudy_chat_archivo ) {
         $gudy_chat_ruta = gudy_chat_resolver_ruta( $gudy_chat_archivo );

@@ -4,7 +4,7 @@ Tags: live chat, chat, customer support, woocommerce, support
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.0.15
+Stable tag: 1.0.16
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -42,6 +42,8 @@ Your conversations stay in your own WordPress database. The free version of LCE 
 * Quick reply variables, such as the visitor's name, the advisor on duty and your site name.
 * Abandoned cart reminders, sent only with the customer's consent.
 
+You can try LCE Chat Pro free for 14 days, with no credit card, from the plugin settings or from the Plugins screen.
+
 Learn more about LCE Chat Pro at https://lineacomercialestrategica.com/lce-chat/.
 
 == Installation ==
@@ -71,6 +73,10 @@ Browsers block sound until you click somewhere on the page. Click once inside th
 = Does the persistent alert work with the browser closed? =
 
 No. It needs the browser open. To get alerts on your phone, use the Telegram integration in LCE Chat Pro.
+
+= Can I try LCE Chat Pro before buying it? =
+
+Yes. Use the "Probar avanzado" (Try advanced) button in LCE Chat > Ajustes (Settings), or the "Probar avanzado" link in the Plugins screen. The trial lasts 14 days and does not ask for a credit card.
 
 = Why don't I see the visitor's country? =
 
@@ -106,7 +112,7 @@ You are responsible for informing your visitors and for having a privacy policy 
 
 **Freemius**
 
-This plugin uses the Freemius SDK to handle licensing, updates and, only if you opt in, usage data. If you accept the opt-in, Freemius receives basic information such as your site URL, WordPress and plugin versions, and the admin email. If you skip it, nothing is sent.
+This plugin uses the Freemius SDK to handle licensing, updates, the optional Pro trial and, only if you opt in, usage data. If you accept the opt-in, or if you start the Pro trial, Freemius receives basic information such as your site URL, WordPress and plugin versions, and the admin email. If you skip it and do not start the trial, nothing is sent.
 
 * Terms of service: https://freemius.com/terms/
 * Privacy policy: https://freemius.com/privacy/
@@ -126,6 +132,9 @@ The free version of LCE Chat does not connect to any other external service. In 
 * Country names come from the Unicode CLDR (https://cldr.unicode.org/), distributed under the Unicode License.
 
 == Changelog ==
+
+= 1.0.16 =
+* New: buttons to start the free 14-day trial of LCE Chat Pro, in the plugin settings and in the Plugins screen.
 
 = 1.0.15 =
 * All 5 advisors are now included in the free version.

@@ -8,6 +8,9 @@ defined('ABSPATH') || exit;
 // pantallas de LCE Chat. Nada de ventanas emergentes ni banners en todo el
 // escritorio: solo informa y se puede ocultar para siempre.
 //
+// El enlace principal lleva a la prueba gratuita de 14 días (sin pago) mientras
+// la prueba esté disponible; si ya se usó, lleva a los planes.
+//
 // lce-chat.php carga este archivo mientras no exista la constante
 // GUDY_CHAT_ESTADISTICAS_ACTIVAS.
 // ============================================================
@@ -29,16 +32,40 @@ function gudy_pro_url_prueba() {
     return '';
 }
 
+// Enlace principal de los avisos: "Probar avanzado" (prueba gratuita) si la prueba
+// está disponible; si no, "Conocer LCE Chat Pro" (planes). Devuelve un arreglo con
+// 'texto' y 'url', o un arreglo vacío si no hay ninguna URL que ofrecer. La
+// disponibilidad de la prueba la decide lce-prueba-avanzado.php.
+function gudy_pro_enlace_principal() {
+    if (function_exists('gudy_chat_prueba_puede_mostrarse') && function_exists('gudy_chat_prueba_url') && gudy_chat_prueba_puede_mostrarse()) {
+        $url_prueba = gudy_chat_prueba_url();
+        if ($url_prueba !== '') {
+            return array(
+                'texto' => 'Probar avanzado',
+                'url'   => $url_prueba,
+            );
+        }
+    }
+    $url_mejora = gudy_pro_url_mejora();
+    if ($url_mejora === '') {
+        return array();
+    }
+    return array(
+        'texto' => 'Conocer LCE Chat Pro',
+        'url'   => $url_mejora,
+    );
+}
+
 // Enlace de un aviso. Es opcional. El resultado pasa por wp_kses() aquí mismo, así
 // quien lo imprima recibe HTML ya filtrado (solo <a> con class y href).
 function gudy_pro_enlaces_aviso( $como_boton = false ) {
-    $url_mejora = gudy_pro_url_mejora();
-    if ($url_mejora === '') {
+    $enlace = gudy_pro_enlace_principal();
+    if (empty($enlace)) {
         return '';
     }
 
     $clase = $como_boton ? 'button button-primary' : '';
-    $html  = '<a class="' . esc_attr($clase) . '" href="' . esc_url($url_mejora) . '">Conocer LCE Chat Pro</a>';
+    $html  = '<a class="' . esc_attr($clase) . '" href="' . esc_url($enlace['url']) . '">' . esc_html($enlace['texto']) . '</a>';
 
     return wp_kses($html, array('a' => array('class' => array(), 'href' => array())));
 }
@@ -100,16 +127,16 @@ add_action('admin_notices', function () {
         return;
     }
 
-    $url_mejora = gudy_pro_url_mejora();
-    if ($url_mejora === '') {
+    $enlace = gudy_pro_enlace_principal();
+    if (empty($enlace)) {
         return;
     }
     $url_ocultar = wp_nonce_url(add_query_arg('gudy_pro_ocultar', '1'), 'gudy_pro_ocultar');
 
-    echo '<div class="notice notice-info" style="padding:12px 14px;">';
-    echo '<p style="margin:0 0 8px;"><strong>Versión gratuita.</strong> Telegram, adjuntos, estadísticas, variables en las respuestas rápidas y recordatorios de carrito olvidado con autorización del cliente se incluyen en LCE Chat Pro.</p>';
+    echo '<div class="notice notice-info" style="padding:10px 14px;">';
+    echo '<p style="margin:0 0 8px;"><strong>Versión gratuita.</strong> Telegram, adjuntos de archivos (JPG, PNG, WebP y PDF), estadísticas, variables en las respuestas rápidas y recordatorios de carrito olvidado con autorización del cliente se incluyen en LCE Chat Pro.</p>';
     echo '<p style="margin:0;">';
-    echo '<a class="button button-primary" href="' . esc_url($url_mejora) . '">Conocer LCE Chat Pro</a> ';
+    echo '<a class="button button-primary" href="' . esc_url($enlace['url']) . '">' . esc_html($enlace['texto']) . '</a> ';
     echo '<a href="' . esc_url($url_ocultar) . '" style="margin-left:10px;">No mostrar más</a>';
     echo '</p>';
     echo '</div>';
