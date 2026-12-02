@@ -4,7 +4,7 @@ Tags: live chat, chat, customer support, woocommerce, support
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.0.16
+Stable tag: 1.0.17
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -42,7 +42,7 @@ Your conversations stay in your own WordPress database. The free version of LCE 
 * Quick reply variables, such as the visitor's name, the advisor on duty and your site name.
 * Abandoned cart reminders, sent only with the customer's consent.
 
-You can try LCE Chat Pro free for 14 days, with no credit card, from the plugin settings or from the Plugins screen.
+You can try LCE Chat Pro free for 14 days, with no credit card, from the plugin settings or from the Plugins screen. To activate the trial you will need to download the advanced version (a .zip file provided by Freemius) and install it from Plugins > Add New > Upload Plugin.
 
 Learn more about LCE Chat Pro at https://lineacomercialestrategica.com/lce-chat/.
 
@@ -76,7 +76,7 @@ No. It needs the browser open. To get alerts on your phone, use the Telegram int
 
 = Can I try LCE Chat Pro before buying it? =
 
-Yes. Use the "Probar avanzado" (Try advanced) button in LCE Chat > Ajustes (Settings), or the "Probar avanzado" link in the Plugins screen. The trial lasts 14 days and does not ask for a credit card.
+Yes. Use the "Probar avanzado" (Try advanced) button in LCE Chat > Ajustes (Settings), or the "Probar avanzado" link in the Plugins screen. The trial lasts 14 days and does not ask for a credit card. To activate it, you will need to download the advanced version (a .zip file that comes from Freemius, not from WordPress.org) and install it from Plugins > Add New > Upload Plugin.
 
 = Why don't I see the visitor's country? =
 
@@ -90,6 +90,10 @@ Yes. Developers can return a two-letter country code (for example `CO`) from the
 
 Yes. Purge your cache after changing the advisor, the button position or the colors, so visitors see the changes right away.
 
+= The chat shows "Error de red" (network error) when I send a message. What can I do? =
+
+This can happen when an optimization plugin (such as LiteSpeed Cache, WP Rocket or Autoptimize) combines, defers or delays the chat's JavaScript. LCE Chat sends its connection data in the page itself and asks these plugins to leave its files alone, so it normally works without any setting. If your optimization plugin or your host still changes them, exclude `gudy-chat-caja.js` from JavaScript minify, combine, defer and delay, then purge the cache. Opening your browser console (F12) shows a message starting with "LCE Chat:" that says what went wrong.
+
 = What happens to my data if I delete the plugin? =
 
 The plugin's settings and chat tables are removed from your database. To keep them, add `define( 'GUDY_CHAT_CONSERVAR_DATOS', true );` to your `wp-config.php` before deleting the plugin.
@@ -102,7 +106,7 @@ The country is calculated locally from the IP address, using a database bundled 
 
 To keep a visitor's conversation together, the plugin assigns a random session identifier and stores it in the visitor's browser: in the browser's local storage (`gudy_chat_id`) and, in some cases, in a cookie named `gudy_session_id` (set by the server when a visitor sends a message or the out-of-hours form without an existing identifier, valid for up to one year).
 
-The browser's local storage is also used to remember the sound volume and mute choice, and the last rendered conversation, so the chat loads faster. The browser's session storage (per tab) holds two small flags: one remembers that the tab already showed a real person, to filter out bots, and the other avoids reporting the same page twice in a few seconds. None of these values leave the visitor's browser except the session identifier, which is sent to your own site.
+The browser's local storage is also used to remember the sound volume and mute choice, the name the visitor typed in the chat (`gudy_chat_nombre`, so it does not have to be typed again on every page), and the last rendered conversation, so the chat loads faster. The browser's session storage (per tab) holds two small flags: one remembers that the tab already showed a real person, to filter out bots, and the other avoids reporting the same page twice in a few seconds. None of these values leave the visitor's browser except the session identifier and the name, which are sent to your own site when the visitor sends a message.
 
 If you use the Telegram integration (LCE Chat Pro), the chat messages and attachments you choose to relay are sent to Telegram, which processes them under its own terms. The free version does not do this.
 
@@ -112,7 +116,7 @@ You are responsible for informing your visitors and for having a privacy policy 
 
 **Freemius**
 
-This plugin uses the Freemius SDK to handle licensing, updates, the optional Pro trial and, only if you opt in, usage data. If you accept the opt-in, or if you start the Pro trial, Freemius receives basic information such as your site URL, WordPress and plugin versions, and the admin email. If you skip it and do not start the trial, nothing is sent.
+This plugin uses the Freemius SDK to handle licensing, updates, the optional Pro trial and, only if you opt in, usage data. If you accept the opt-in, or if you start the Pro trial, Freemius receives basic information such as your site URL, WordPress and plugin versions, and the admin email. If you skip it and do not start the trial, nothing is sent. The advanced version used during the trial is downloaded from Freemius, only if you choose to start the trial.
 
 * Terms of service: https://freemius.com/terms/
 * Privacy policy: https://freemius.com/privacy/
@@ -132,6 +136,12 @@ The free version of LCE Chat does not connect to any other external service. In 
 * Country names come from the Unicode CLDR (https://cldr.unicode.org/), distributed under the Unicode License.
 
 == Changelog ==
+
+= 1.0.17 =
+* Fixed: the "Error de red" message when sending a message on sites where an optimization plugin defers or delays JavaScript.
+* Improved: the chat window now tells apart a lost connection from an unexpected server response, and writes the technical detail in the browser console.
+* Improved: the name a visitor types in the chat is now kept when moving between pages.
+* Improved: clearer note that starting the LCE Chat Pro trial requires downloading and installing the advanced version.
 
 = 1.0.16 =
 * New: buttons to start the free 14-day trial of LCE Chat Pro, in the plugin settings and in the Plugins screen.

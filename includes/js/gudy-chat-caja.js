@@ -3,10 +3,14 @@
  *
  * Se encola desde includes/functions/gudy-chat-caja-assets.php.
  *
- * Datos que llegan con wp_localize_script, en window.gudyChatCaja:
- *   - nonce: nonce 'gudy_chat_nonce' (se refresca con el evento
- *     'gudy-chat-nonce' que dispara gudy-chat-estado.js).
- *   - ajaxurl: URL de admin-ajax.php.
+ * Datos de conexión (ajaxurl y nonce). Llegan de dos maneras:
+ *   - Principal: atributos data-gudy-ajaxurl y data-gudy-nonce de #gudy-chat-box,
+ *     que imprime templates/chat-box.php. Ningún plugin de optimización de JS
+ *     los toca.
+ *   - Respaldo: window.gudyChatCaja, que llega con wp_localize_script (script en
+ *     línea que un optimizador puede retrasar o quitar).
+ * El nonce se refresca con el evento 'gudy-chat-nonce' que dispara
+ * gudy-chat-estado.js, porque con caché de páginas el impreso puede estar vencido.
  *
  * Este archivo ofrece dos puntos de conexion opcionales para otros scripts:
  *   - window.gudyChatCajaContexto: funciones para leer el nonce y el id del chat y
@@ -16,9 +20,9 @@
  *     usarlas, asi que no importa en que orden carguen los scripts. Si no existen, el
  *     chat solo maneja texto.
  *
- * IMPORTANTE (LiteSpeed Cache): este archivo debe quedar EXCLUIDO de la
- * minificacion, la combinacion, el defer y el delay de JS (ver el aviso en
- * includes/functions/gudy-chat-caja-assets.php).
+ * Plugins de optimización: includes/functions/gudy-optimizadores.php marca este
+ * archivo con data-no-optimize, data-no-defer, data-no-minify y data-cfasync, y
+ * lo añade a las exclusiones de LiteSpeed Cache, WP Rocket y Autoptimize.
  */
 (function () {
   var datos = window.gudyChatCaja || {};
@@ -31,7 +35,39 @@
   document.addEventListener('gudy-chat-nonce', (e) => {
     if (e.detail) nonce = e.detail;
   });
-  const ajaxurl = datos.ajaxurl || '';
+  // La dirección de admin-ajax.php se completa en iniciarChat() con el atributo
+  // data-gudy-ajaxurl de #gudy-chat-box (lo que llegue en window.gudyChatCaja es
+  // solo el respaldo).
+  let ajaxurl = datos.ajaxurl || '';
+
+  // Nombre que el visitante escribe en el chat. Se guarda en el navegador
+  // (localStorage) para que no se pierda al cambiar de pagina: cada navegacion
+  // a otra pagina del sitio es una recarga completa y el campo nace vacio.
+  // Si localStorage falla (modo privado estricto, cuota llena), el chat sigue
+  // funcionando y solo se pierde esa memoria entre paginas.
+  const CLAVE_NOMBRE = 'gudy_chat_nombre';
+  const LARGO_MAXIMO_NOMBRE = 100;
+
+  function leerNombreGuardado() {
+    try {
+      return localStorage.getItem(CLAVE_NOMBRE) || '';
+    } catch (e) {
+      return '';
+    }
+  }
+
+  function guardarNombre(valor) {
+    try {
+      const limpio = String(valor || '').trim().slice(0, LARGO_MAXIMO_NOMBRE);
+      if (limpio) {
+        localStorage.setItem(CLAVE_NOMBRE, limpio);
+      } else {
+        localStorage.removeItem(CLAVE_NOMBRE);
+      }
+    } catch (e) {
+      // Se ignora: solo se pierde la memoria del nombre entre paginas.
+    }
+  }
 
   // Genera el identificador de sesion del visitante con una fuente aleatoria
   // criptografica. Los IDs que ya estan guardados en el navegador siguen
@@ -48,11 +84,65 @@
     }).join('');
   }
 
+  // Hace la peticion POST a admin-ajax.php y devuelve el JSON ya leido. Cuando
+  // falla, rechaza con un objeto { tipo } que distingue tres casos:
+  //  - 'sin_url': el chat no recibio la direccion de admin-ajax.php. No se envia
+  //    nada (sin direccion, la peticion iria a la propia pagina y volveria HTML).
+  //  - 'red': el fetch fallo (sin conexion, bloqueo del navegador, CORS).
+  //  - 'respuesta': el servidor contesto, pero no con JSON (una pagina HTML o un
+  //    aviso de PHP antes del JSON).
+  // El detalle tecnico va a la consola del navegador (F12).
+  function pedirJson(form) {
+    if (!ajaxurl) {
+      console.warn('LCE Chat: falta la dirección de admin-ajax.php; no se envió la petición.');
+      return Promise.reject({ tipo: 'sin_url' });
+    }
+    return fetch(ajaxurl, { method: 'POST', body: form })
+      .catch(function (e) {
+        console.warn('LCE Chat: falló la conexión con el servidor.', e);
+        throw { tipo: 'red' };
+      })
+      .then(function (res) {
+        return res.text().then(function (texto) {
+          try {
+            return JSON.parse(texto);
+          } catch (e) {
+            console.warn(
+              'LCE Chat: el servidor no devolvió JSON (estado ' + res.status + '). Inicio de la respuesta:',
+              texto.slice(0, 120)
+            );
+            throw { tipo: 'respuesta', estado: res.status };
+          }
+        });
+      });
+  }
+
+  // Texto para el visitante segun el tipo de fallo de pedirJson().
+  function textoErrorEnvio(e) {
+    if (e && e.tipo === 'sin_url') {
+      return 'El chat no terminó de cargar. Recarga la página y prueba de nuevo.';
+    }
+    if (e && e.tipo === 'respuesta') {
+      return 'El servidor respondió algo inesperado. Recarga la página y prueba de nuevo.';
+    }
+    return 'Error de red al enviar el mensaje.';
+  }
+
   function iniciarChat() {
     const chatButton = document.getElementById('gudy-chat-button');
     const chatBox = document.getElementById('gudy-chat-box');
     // Si la plantilla no se imprimio en esta pagina, no hay nada que iniciar.
     if (!chatButton || !chatBox) return;
+
+    // Datos de conexion impresos en el HTML por templates/chat-box.php. La
+    // direccion del atributo manda; el nonce del atributo solo se usa si todavia
+    // no hay uno (ni de window.gudyChatCaja ni del evento 'gudy-chat-nonce').
+    if (chatBox.dataset.gudyAjaxurl) {
+      ajaxurl = chatBox.dataset.gudyAjaxurl;
+    }
+    if (!nonce && chatBox.dataset.gudyNonce) {
+      nonce = chatBox.dataset.gudyNonce;
+    }
 
     const chatClose = document.querySelector('.gudy-chat-close');
     const historial = document.getElementById('gudy-chat-historial');
@@ -65,6 +155,17 @@
     const alerta = document.getElementById('gudy-alerta-audio');
     const volumenSlider = document.getElementById('gudy-chat-volumen');
     const muteBtn = document.getElementById('gudy-chat-mute-btn');
+
+    // Recupera el nombre guardado y lo mantiene al dia mientras el visitante
+    // escribe. Solo se rellena si el campo esta vacio.
+    if (nombreInput) {
+      if (!nombreInput.value) {
+        nombreInput.value = leerNombreGuardado();
+      }
+      nombreInput.addEventListener('input', () => {
+        guardarNombre(nombreInput.value);
+      });
+    }
 
     // Volumen y mute persistentes entre visitas
     let volumenGuardado = parseFloat(localStorage.getItem('gudy_chat_volumen'));
@@ -191,8 +292,7 @@
         form.append('correo', correo);
         form.append('mensaje', mensaje);
 
-        fetch(ajaxurl, { method: 'POST', body: form })
-          .then(res => res.json())
+        pedirJson(form)
           .then(res => {
             formFueraHorarioBoton.disabled = false;
             if (res.success) {
@@ -209,9 +309,9 @@
               formFueraHorarioEstado.textContent = res.data || 'No se pudo enviar. Prueba de nuevo.';
             }
           })
-          .catch(() => {
+          .catch((e) => {
             formFueraHorarioBoton.disabled = false;
-            formFueraHorarioEstado.textContent = 'Error de red. Prueba de nuevo.';
+            formFueraHorarioEstado.textContent = textoErrorEnvio(e);
           });
       });
 
@@ -226,6 +326,16 @@
       const formCampoWhatsapp = document.getElementById('gudy-fuera-horario-whatsapp');
       const formCampoCorreo = document.getElementById('gudy-fuera-horario-correo');
       const formCampoMensaje = document.getElementById('gudy-fuera-horario-mensaje');
+
+      // El nombre de este formulario usa la misma memoria que el del chat normal.
+      if (formCampoNombre) {
+        if (!formCampoNombre.value) {
+          formCampoNombre.value = leerNombreGuardado();
+        }
+        formCampoNombre.addEventListener('input', () => {
+          guardarNombre(formCampoNombre.value);
+        });
+      }
 
       const formCampoSiguiente = new Map([
         [formCampoNombre, formCampoWhatsapp],
@@ -382,6 +492,10 @@
     }
 
     function cargarMensajes() {
+      // Sin direccion de admin-ajax.php la peticion iria a la propia pagina;
+      // pedirJson() ya avisa en la consola cuando se intenta enviar.
+      if (!ajaxurl) return;
+
       const form = new FormData();
       form.append('action', 'gudy_obtener_mensajes');
       form.append('nonce', nonce);
@@ -518,8 +632,7 @@
       form.append('nombre', nombre);
       form.append('mensaje', mensaje);
 
-      return fetch(ajaxurl, { method: 'POST', body: form })
-        .then(res => res.json())
+      return pedirJson(form)
         .then(res => {
           if (res.success) {
             // El backend puede devolver un session_id nuevo si no habia
@@ -540,9 +653,9 @@
           }
           return false;
         })
-        .catch(() => {
+        .catch((e) => {
           devolverTexto();
-          estado.textContent = 'Error de red al enviar el mensaje.';
+          estado.textContent = textoErrorEnvio(e);
           return false;
         });
     }
@@ -557,6 +670,10 @@
       const hayArchivo = (typeof ganchos.hayArchivo === 'function') ? !!ganchos.hayArchivo() : false;
 
       if (mensaje.length === 0 && !hayArchivo) return;
+
+      // Se guarda el nombre tambien al enviar, por si el navegador lo relleno
+      // solo (autocompletar) sin disparar el evento 'input'.
+      guardarNombre(nombre);
 
       estado.textContent = 'Enviando...';
       enviarBtn.disabled = true;

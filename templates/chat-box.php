@@ -4,7 +4,10 @@ defined('ABSPATH') || exit;
 // Este archivo es solo el HTML de la caja del chat. El CSS está en
 // assets/css/gudy-chat-caja.css y el JS en includes/js/gudy-chat-caja.js; los
 // dos se encolan desde includes/functions/gudy-chat-caja-assets.php. El nonce y
-// la URL de AJAX le llegan al JS con wp_localize_script (objeto gudyChatCaja).
+// la URL de AJAX le llegan al JS como atributos data-gudy-nonce y
+// data-gudy-ajaxurl de #gudy-chat-box (más abajo); ningún plugin de
+// optimización de JS los toca. El objeto gudyChatCaja de wp_localize_script
+// queda solo como respaldo.
 
 // Filtro de HTML para imprimir (lista de etiquetas permitidas). Si por cualquier
 // motivo todavía no estuviera cargado, se carga aquí.
@@ -17,6 +20,14 @@ if (!function_exists('gudy_chat_kses_etiquetas')) {
 // data-attribute de #gudy-chat-box. En cualquier otra página vale 0 y ese
 // script no hace nada.
 $gudy_producto_id = (function_exists('is_product') && is_product()) ? get_the_ID() : 0;
+
+// Datos de conexión del chat: dirección de admin-ajax.php y nonce. Se imprimen
+// como atributos del HTML para que el JS los tenga desde el primer momento, sin
+// depender de un script en línea que un optimizador podría retrasar o quitar.
+// NOTA (caché): con caché de páginas el nonce impreso puede estar vencido;
+// includes/js/gudy-chat-estado.js lo refresca con el evento 'gudy-chat-nonce'.
+$gudy_ajaxurl    = admin_url('admin-ajax.php');
+$gudy_nonce_chat = wp_create_nonce('gudy_chat_nonce');
 
 // Horario de atención — ver includes/functions/horario-atencion.php. Se calcula
 // una sola vez, al cargar la página (con la hora del servidor, no la del
@@ -94,7 +105,7 @@ $gudy_clase_boton_oculto = $gudy_mostrar_boton ? '' : ' gudy-chat-boton-oculto';
 
 
 <!-- Caja de chat forzada a la derecha -->
-<div id="gudy-chat-box" class="gudy-chat-oculto gudy-chat-pos-abajo-derecha" data-gudy-product-id="<?php echo esc_attr($gudy_producto_id); ?>" data-gudy-en-horario="<?php echo $gudy_en_horario ? '1' : '0'; ?>" data-gudy-mostrar-form-fuera-horario="<?php echo $gudy_mostrar_formulario_fuera_horario ? '1' : '0'; ?>">
+<div id="gudy-chat-box" class="gudy-chat-oculto gudy-chat-pos-abajo-derecha" data-gudy-product-id="<?php echo esc_attr($gudy_producto_id); ?>" data-gudy-ajaxurl="<?php echo esc_url($gudy_ajaxurl); ?>" data-gudy-nonce="<?php echo esc_attr($gudy_nonce_chat); ?>" data-gudy-en-horario="<?php echo $gudy_en_horario ? '1' : '0'; ?>" data-gudy-mostrar-form-fuera-horario="<?php echo $gudy_mostrar_formulario_fuera_horario ? '1' : '0'; ?>">
   <div id="gudy-chat-container">
     <div id="gudy-chat-header" style="background: <?php echo esc_attr($gudy_color_header); ?>;">
       <div id="gudy-chat-header-fila-titulo">

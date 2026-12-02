@@ -6,17 +6,16 @@
  *   - assets/css/gudy-chat-caja.css
  *   - includes/js/gudy-chat-caja.js
  * y este archivo los encola en el frontend con wp_enqueue_style y
- * wp_enqueue_script. El nonce y la URL de AJAX le llegan al script con
- * wp_localize_script (objeto JS gudyChatCaja).
+ * wp_enqueue_script.
  *
- * IMPORTANTE (LiteSpeed Cache): el JS de la caja no debe combinarse ni
- * retrasarse. Hay que EXCLUIRLO en LiteSpeed Cache → Optimización de página:
- *   - Excluir JS (minificar / combinar):  gudy-chat-caja.js
- *   - Excluir JS diferido (defer):        gudy-chat-caja.js
- *   - Excluir JS retrasado (delay):       gudy-chat-caja.js
- * Además, abajo se le agregan al <script> los atributos que algunos
- * optimizadores respetan (data-no-optimize, data-no-defer, data-cfasync),
- * pero la exclusión por nombre de archivo en LiteSpeed es la que cuenta.
+ * Datos de conexión (nonce y URL de AJAX): la vía principal son los atributos
+ * data-gudy-ajaxurl y data-gudy-nonce de #gudy-chat-box, que imprime
+ * templates/chat-box.php y ningún optimizador de JS toca. Con wp_localize_script
+ * (objeto JS gudyChatCaja) se entregan los mismos datos como respaldo.
+ *
+ * Plugins de optimización (LiteSpeed Cache, WP Rocket, Autoptimize,
+ * Cloudflare): los atributos y las exclusiones del JS y del CSS del chat las
+ * hace el plugin solo, en includes/functions/gudy-optimizadores.php.
  *
  * La versión de los dos archivos sale de filemtime() para que el navegador y
  * LiteSpeed pidan el archivo nuevo cuando cambia.
@@ -54,25 +53,11 @@ function gudy_chat_caja_assets() {
         true
     );
 
+    // Respaldo: el JS lee primero los atributos data-* de #gudy-chat-box y usa
+    // este objeto solo si esos atributos no están.
     wp_localize_script('gudy-chat-caja', 'gudyChatCaja', array(
         'nonce'   => wp_create_nonce('gudy_chat_nonce'),
         'ajaxurl' => admin_url('admin-ajax.php'),
     ));
 }
 add_action('wp_enqueue_scripts', 'gudy_chat_caja_assets', 5);
-
-/**
- * Atributos para que los optimizadores no combinen, difieran ni retrasen el JS
- * de la caja. Solo se aplican a este script.
- */
-function gudy_chat_caja_atributos_script($etiqueta, $handle) {
-    if ($handle !== 'gudy-chat-caja') {
-        return $etiqueta;
-    }
-    return str_replace(
-        ' src=',
-        ' data-no-optimize="1" data-no-defer="1" data-no-minify="1" data-cfasync="false" src=',
-        $etiqueta
-    );
-}
-add_filter('script_loader_tag', 'gudy_chat_caja_atributos_script', 10, 2);

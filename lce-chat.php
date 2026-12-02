@@ -4,7 +4,7 @@
  * Plugin Name: LCE Chat
  * Plugin URI:  https://lineacomercialestrategica.com/lce-chat/
  * Description: Chat en vivo que no deja escapar ningún cliente: el aviso persistente te recuerda cada conversación hasta que la abres. Tus datos se quedan en tu sitio.
- * Version:     1.0.16
+ * Version:     1.0.17
  * Requires at least: 6.0
  * Requires PHP: 7.4
  * Author:      LÍNEA COMERCIAL ESTRATÉGICA
@@ -116,6 +116,8 @@ if ( function_exists( 'gudy_chat_fs' ) ) {
         'includes/functions/gudy-boton-centro.php',
         // Encolado del CSS y el JS de la caja del chat del visitante.
         'includes/functions/gudy-chat-caja-assets.php',
+        // Convivencia con plugins de optimización (LiteSpeed, WP Rocket, Autoptimize, Cloudflare).
+        'includes/functions/gudy-optimizadores.php',
     ] );
     $gudy_chat_includes = array_merge( $gudy_chat_includes, [
         'includes/functions/geolocalizacion.php',

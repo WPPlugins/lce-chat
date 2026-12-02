@@ -9,7 +9,8 @@ defined('ABSPATH') || exit;
 // escritorio: solo informa y se puede ocultar para siempre.
 //
 // El enlace principal lleva a la prueba gratuita de 14 días (sin pago) mientras
-// la prueba esté disponible; si ya se usó, lleva a los planes.
+// la prueba esté disponible; si ya se usó, lleva a los planes. Cuando el enlace
+// es el de la prueba, la franja avisa de que se descargará la versión avanzada.
 //
 // lce-chat.php carga este archivo mientras no exista la constante
 // GUDY_CHAT_ESTADISTICAS_ACTIVAS.
@@ -34,15 +35,16 @@ function gudy_pro_url_prueba() {
 
 // Enlace principal de los avisos: "Probar avanzado" (prueba gratuita) si la prueba
 // está disponible; si no, "Conocer LCE Chat Pro" (planes). Devuelve un arreglo con
-// 'texto' y 'url', o un arreglo vacío si no hay ninguna URL que ofrecer. La
-// disponibilidad de la prueba la decide lce-prueba-avanzado.php.
+// 'texto', 'url' y 'es_prueba', o un arreglo vacío si no hay ninguna URL que ofrecer.
+// La disponibilidad de la prueba la decide lce-prueba-avanzado.php.
 function gudy_pro_enlace_principal() {
     if (function_exists('gudy_chat_prueba_puede_mostrarse') && function_exists('gudy_chat_prueba_url') && gudy_chat_prueba_puede_mostrarse()) {
         $url_prueba = gudy_chat_prueba_url();
         if ($url_prueba !== '') {
             return array(
-                'texto' => 'Probar avanzado',
-                'url'   => $url_prueba,
+                'texto'     => 'Probar avanzado',
+                'url'       => $url_prueba,
+                'es_prueba' => true,
             );
         }
     }
@@ -51,8 +53,9 @@ function gudy_pro_enlace_principal() {
         return array();
     }
     return array(
-        'texto' => 'Conocer LCE Chat Pro',
-        'url'   => $url_mejora,
+        'texto'     => 'Conocer LCE Chat Pro',
+        'url'       => $url_mejora,
+        'es_prueba' => false,
     );
 }
 
@@ -139,5 +142,8 @@ add_action('admin_notices', function () {
     echo '<a class="button button-primary" href="' . esc_url($enlace['url']) . '">' . esc_html($enlace['texto']) . '</a> ';
     echo '<a href="' . esc_url($url_ocultar) . '" style="margin-left:10px;">No mostrar más</a>';
     echo '</p>';
+    if (!empty($enlace['es_prueba'])) {
+        echo '<p style="margin:8px 0 0;"><small style="color:#666;">14 días gratis, sin tarjeta. Para activar la prueba tendrás que descargar la versión avanzada (un archivo .zip) e instalarla desde Plugins &gt; Añadir nuevo &gt; Subir plugin.</small></p>';
+    }
     echo '</div>';
 });

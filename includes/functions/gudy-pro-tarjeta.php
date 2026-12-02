@@ -7,7 +7,8 @@ defined('ABSPATH') || exit;
 // Una sola tarjeta discreta al final de LCE Chat → Ajustes, sin ventanas
 // emergentes y sin insistir. Muestra las funciones de Pro y estos enlaces:
 //  - "Probar avanzado" (prueba gratuita de 14 días), mientras la prueba esté
-//    disponible (lo decide lce-prueba-avanzado.php).
+//    disponible (lo decide lce-prueba-avanzado.php). La nota bajo el botón avisa
+//    de que, al empezar, se pedirá descargar la versión avanzada.
 //  - "Ver planes", y para quien ya compró, "Ya compré: activar mi licencia".
 // No bloquea ni desactiva nada: solo lleva a páginas del propio SDK de Freemius.
 //
@@ -66,7 +67,7 @@ add_action('gudy_chat_ajustes_secciones', function () {
     }
     echo '</p>';
     if ($url_prueba !== '') {
-        echo '<p style="margin:8px 0 0;"><small style="color:#666;">14 días gratis, sin tarjeta.</small></p>';
+        echo '<p style="margin:8px 0 0;"><small style="color:#666;">14 días gratis, sin tarjeta. Para activar la prueba tendrás que descargar la versión avanzada (un archivo .zip) e instalarla desde Plugins &gt; Añadir nuevo &gt; Subir plugin.</small></p>';
     }
     echo '</div>';
 }, 99);
